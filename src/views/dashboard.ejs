@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard</title></head>
+<body>
+  <h2>Welcome <%= user.role %></h2>
+
+  <h3>Comments</h3>
+  <ul>
+    <% comments.forEach(c => { %>
+      <!-- VULN-2: <%- %> renders raw HTML — XSS if body contains <script> -->
+      <li><strong><%= c.author %>:</strong> <%- c.body %></li>
+    <% }) %>
+  </ul>
+
+  <h3>Post a Comment</h3>
+  <form method="POST" action="/comments">
+    <input name="author" placeholder="Your name" /><br/>
+    <textarea name="body" placeholder="Comment..."></textarea><br/>
+    <button type="submit">Submit</button>
+  </form>
+
+  <h3>Search Users</h3>
+  <form method="GET" action="/users/search">
+    <input name="name" placeholder="Username" />
+    <button type="submit">Search</button>
+  </form>
+</body>
+</html>
