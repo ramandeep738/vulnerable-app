@@ -1,6 +1,11 @@
 const Database = require("better-sqlite3");
+const bcrypt = require("bcryptjs");
 
 const db = new Database(":memory:");
+
+// FIXED VULN-5a: store bcrypt hashes, not plaintext passwords
+const adminHash = bcrypt.hashSync("admin123", 10);
+const aliceHash = bcrypt.hashSync("password", 10);
 
 db.exec(`
   CREATE TABLE users (
@@ -14,9 +19,10 @@ db.exec(`
     author TEXT,
     body TEXT
   );
-  INSERT INTO users (username, password, role) VALUES ('admin', 'admin123', 'admin');
-  INSERT INTO users (username, password, role) VALUES ('alice', 'password', 'user');
-  INSERT INTO comments (author, body) VALUES ('alice', 'Hello world!');
 `);
+
+db.prepare("INSERT INTO users (username, password, role) VALUES (?, ?, ?)").run("admin", adminHash, "admin");
+db.prepare("INSERT INTO users (username, password, role) VALUES (?, ?, ?)").run("alice", aliceHash, "user");
+db.prepare("INSERT INTO comments (author, body) VALUES (?, ?)").run("alice", "Hello world!");
 
 module.exports = db;

@@ -7,8 +7,8 @@
   <h3>Comments</h3>
   <ul>
     <% comments.forEach(c => { %>
-      <!-- VULN-2: <%- %> renders raw HTML — XSS if body contains <script> -->
-      <li><strong><%= c.author %>:</strong> <%- c.body %></li>
+      <!-- FIXED VULN-2: <%= %> escapes HTML output, prevents stored XSS -->
+      <li><strong><%= c.author %>:</strong> <%= c.body %></li>
     <% }) %>
   </ul>
 

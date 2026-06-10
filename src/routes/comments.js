@@ -1,8 +1,12 @@
 const express = require("express");
 const db = require("../db");
+const { requireAuth } = require("../middleware/auth");
 const router = express.Router();
 
-// VULN-2: Stored XSS — comment body saved and rendered without sanitization
+// FIXED VULN-11: auth required on all comment routes
+router.use(requireAuth);
+
+// VULN-2 (XSS) is fixed in dashboard.ejs by switching to escaped output
 router.post("/", (req, res) => {
   const { author, body } = req.body;
   db.prepare("INSERT INTO comments (author, body) VALUES (?, ?)").run(author, body);

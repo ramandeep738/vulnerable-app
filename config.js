@@ -1,7 +1,7 @@
-// App configuration
+// FIXED VULN-3: secrets loaded from environment variables, not hardcoded
 module.exports = {
-  JWT_SECRET: "supersecret123",           // VULN-3: hardcoded weak secret
-  DB_PASSWORD: "admin1234",               // VULN-3: hardcoded credential
-  API_KEY: "sk-prod-abc123xyz789secret",  // VULN-3: hardcoded API key
-  PORT: 3000
+  JWT_SECRET: process.env.JWT_SECRET,
+  DB_PASSWORD: process.env.DB_PASSWORD,
+  API_KEY: process.env.API_KEY,
+  PORT: process.env.PORT || 3000
 };

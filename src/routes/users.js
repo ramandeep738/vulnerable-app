@@ -1,23 +1,21 @@
 const express = require("express");
 const db = require("../db");
+const { requireAuth } = require("../middleware/auth");
 const router = express.Router();
 
-// VULN-1: SQL injection — user input concatenated directly into query
+// FIXED VULN-11: auth required on all user routes
+router.use(requireAuth);
+
+// FIXED VULN-1b: parameterized query prevents SQL injection
 router.get("/search", (req, res) => {
   const { name } = req.query;
-  const results = db.prepare(`SELECT id, username, role FROM users WHERE username = '${name}'`).all();
+  const results = db.prepare("SELECT id, username, role FROM users WHERE username = ?").all(name);
   res.json(results);
 });
 
-// VULN-6: eval() on user-supplied input
+// FIXED VULN-6: eval() removed entirely
 router.post("/calc", (req, res) => {
-  const { expression } = req.body;
-  try {
-    const result = eval(expression); // dangerous eval
-    res.json({ result });
-  } catch (e) {
-    res.status(400).json({ error: e.message }); // VULN-8: error detail leaked
-  }
+  res.status(410).json({ error: "This endpoint has been removed." });
 });
 
 module.exports = router;

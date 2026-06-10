@@ -1,18 +1,19 @@
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 const { JWT_SECRET } = require("../config");
 const db = require("./db");
 
 function login(username, password) {
-  // VULN-5: plain-text password comparison, no hashing
-  const user = db.prepare(
-    `SELECT * FROM users WHERE username = '${username}' AND password = '${password}'`
-    // VULN-1: SQL injection in login query
-  ).get();
-
+  // FIXED VULN-1a: parameterized query prevents SQL injection
+  const user = db.prepare("SELECT * FROM users WHERE username = ?").get(username);
   if (!user) return null;
 
-  // VULN-5: no expiry set on JWT token
-  const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET);
+  // FIXED VULN-5a: bcrypt hash comparison instead of plaintext
+  const valid = bcrypt.compareSync(password, user.password);
+  if (!valid) return null;
+
+  // FIXED VULN-5b: JWT now expires in 15 minutes
+  const token = jwt.sign({ id: user.id, role: user.role }, JWT_SECRET, { expiresIn: "15m" });
   return token;
 }
 
